@@ -55,6 +55,19 @@ runtime is the ROS 2 bridge documented in the main README.
 - Unit/regression suite: 5 tests passed, including the deterministic physical
   pick-and-lift regression.
 
+## Structured mock-perception pipeline
+
+The opt-in NS-VLAS simulation pipeline was tested headlessly with the complete
+instruction `Pick up the blue cube.`. It rendered an RGB frame, used the
+explicitly labelled `mock_mujoco_ground_truth` development backend, produced a
+typed blue-cube scene representation and `pick` task plan, emitted symbolic
+actions, and invoked the existing physical MuJoCo executor. The observed state
+sequence was `APPROACH → DESCEND → GRASP → LIFT → SUCCESS`; cube Z reached
+approximately 0.173 m and the verification result was successful.
+
+This is an integration test of mock perception and symbolic planning, not a
+claim of real VLM or neural VLA visual control.
+
 ## SmolVLA inference and autonomous evaluation
 
 Not yet tested. No LeRobot/SmolVLA dependency, checkpoint, model training, or

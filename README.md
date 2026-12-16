@@ -32,6 +32,7 @@ real-robot deployment are **not implemented** in this final prototype.
 | Deterministic physical pick-and-lift | Working baseline |
 | Pose-aware DLS IK | Working |
 | RGB MuJoCo `vla_camera` | Render-tested (224×224 RGB) |
+| Structured mock perception → symbolic planning → MuJoCo | Working in simulation |
 | VLA observation pipeline | Implemented; mock-tested |
 | Native dataset recorder/validator | Implemented; episode recording not yet run |
 | SmolVLA adapter | Implemented, dependency/checkpoint untested |
@@ -180,6 +181,26 @@ python3 scripts/validate_dataset.py artifacts/datasets
 See [docs/VLA_ARCHITECTURE.md](docs/VLA_ARCHITECTURE.md),
 [docs/VLA_DATASET.md](docs/VLA_DATASET.md), and
 [training/README.md](training/README.md) for constraints and next steps.
+
+## Structured perception and planning demo
+
+This lightweight, deterministic research layer is separate from neural VLA
+inference. In development mode, `mock_mujoco` receives a real rendered RGB
+frame but uses MuJoCo state to provide labelled scene semantics. It is clearly
+labelled as mock perception and can be replaced by a real VLM backend later.
+
+```bash
+ros2 run ur3e_mujoco_bridge mujoco_bridge --ros-args -p ns_vlas_enabled:=true
+# In another terminal:
+ros2 topic pub --once /robot_command std_msgs/msg/String \
+  "{data: 'Pick up the blue cube.'}"
+```
+
+Expected trace: `[VLM MOCK]` → `[PLANNER]` → `[VLA ACTIONS]` → `[MUJOCO]` →
+`[VERIFY]`. The bridge publishes JSON payloads on `/ns_vlas/scene`,
+`/ns_vlas/task`, `/ns_vlas/action`, and `/ns_vlas/execution_result`.
+`ns_vlas_enabled` defaults to `false`, preserving the original deterministic
+command behaviour.
 
 To override the packaged scene:
 
